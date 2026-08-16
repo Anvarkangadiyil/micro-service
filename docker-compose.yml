@@ -61,6 +61,27 @@ services:
       order-service:
         condition: service_started
 
+  # ── Storefront (Next.js) ───────────────────────────────────
+  storefront:
+    build: ./services/storefront
+    ports:
+      - "3000:3000"
+    environment:
+      - PRODUCT_SERVICE_URL=http://product-service:3002
+      - USER_SERVICE_URL=http://user-service:3003
+      - ORDER_SERVICE_URL=http://order-service:3001
+      - API_GATEWAY_URL=http://api-gateway:3004
+      - NEXT_PUBLIC_API_URL=http://localhost:3000
+    depends_on:
+      api-gateway:
+        condition: service_started
+      product-service:
+        condition: service_started
+      user-service:
+        condition: service_started
+      order-service:
+        condition: service_started
+
   # ── Database Seeder (run once) ─────────────────────────────
   seed:
     build: ./services/user-service

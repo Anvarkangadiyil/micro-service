@@ -3,15 +3,37 @@ import { Container } from '@/components/layout/container';
 import { SectionHeading } from '@/components/shared/section-heading';
 import { ProductGrid } from '@/features/products/components/product-grid';
 import { Button } from '@/components/ui/button';
+import { SERVICE_URLS } from '@/lib/constants';
+import { Product } from '@/features/products/types/product.types';
+import Link from 'next/link';
 
-async function getFeaturedProducts() {
+export const dynamic = 'force-dynamic';
+
+async function getFeaturedProducts(): Promise<Product[]> {
+  const productServiceUrl = process.env.PRODUCT_SERVICE_URL || SERVICE_URLS.PRODUCT || 'http://localhost:3002';
   try {
-    const res = await fetch(`${process.env.PRODUCT_SERVICE_URL || 'http://localhost:3002'}/api/v1/products`, { next: { revalidate: 3600 } });
-    if (!res.ok) return [];
-    const data = await res.json();
-    return data.slice(0, 4); // Only take top 4
+    const res = await fetch(`${productServiceUrl}/api/v1/products`, {
+      cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+    });
+
+    if (!res.ok) {
+      console.warn(`Product service responded with status ${res.status}`);
+      return [];
+    }
+
+    const json = await res.json();
+    let productList: Product[] = [];
+
+    if (Array.isArray(json)) {
+      productList = json;
+    } else if (json && Array.isArray(json.data)) {
+      productList = json.data;
+    }
+
+    return productList.slice(0, 4);
   } catch (error) {
-    console.error('Failed to fetch featured products', error);
+    console.error('Failed to fetch featured products:', error);
     return [];
   }
 }
@@ -30,7 +52,15 @@ export default async function Page() {
 
       <section className="py-24 bg-white">
         <Container>
-          <SectionHeading title="Featured Collection" align="center" className="mb-16" />
+          <div className="flex justify-between items-end mb-16">
+            <SectionHeading 
+              title="Featured Collection" 
+              subtitle="Our most sought-after essentials, handcrafted with intention."
+            />
+            <Link href="/products" className="hidden sm:inline-block text-stone-600 hover:text-stone-900 text-sm font-medium underline underline-offset-4">
+              View All Products &rarr;
+            </Link>
+          </div>
           <ProductGrid products={products} />
         </Container>
       </section>

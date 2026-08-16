@@ -1,21 +1,35 @@
 import express from "express";
 import { PORT } from "./config/env.js";
 import cookieParser from "cookie-parser";
-import orderRouter from "./routes/order.routes.js";
-import { connectDB } from "./config/db.js";
-
 import fs from "node:fs/promises";
 import YAML from "yaml";
 import { createProxy } from "./controller/proxy.controller.js";
 
-const data = await fs.readFile("./config.yaml", "utf-8");
-const config = YAML.parse(data);
-
-if (!config) {
-  console.error(
-    "❌ Critical Configuration Error: DATABASE_URL environment variable is missing!",
-  );
-  process.exit(1);
+let config;
+try {
+  const data = await fs.readFile("./config.yaml", "utf-8");
+  config = YAML.parse(data);
+} catch (err) {
+  console.error("Could not load config.yaml, using defaults:", err.message);
+  config = {
+    services: [
+      {
+        name: "user-service",
+        target: process.env.USER_SERVICE_URL || "http://user-service:3003",
+        routes: [{ path: "/api/v1/auth", public: true }, { path: "/api/v1/users", public: false }],
+      },
+      {
+        name: "product-service",
+        target: process.env.PRODUCT_SERVICE_URL || "http://product-service:3002",
+        routes: [{ path: "/api/v1/products", public: true }],
+      },
+      {
+        name: "order-service",
+        target: process.env.ORDER_SERVICE_URL || "http://order-service:3001",
+        routes: [{ path: "/api/v1/orders", public: false }],
+      },
+    ],
+  };
 }
 
 const app = express();
@@ -24,8 +38,14 @@ app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.use("/v1/api", createProxy(config));
+// Health check
+app.get("/health", (req, res) => {
+  res.json({ status: "healthy", service: "api-gateway" });
+});
 
-app.listen(PORT, () => {
-    console.log(`API Gateway listening on port ${PORT}`);
+// Proxy handler for all microservice routes
+app.use(createProxy(config));
+
+app.listen(PORT || 3004, () => {
+  console.log(`API Gateway listening on port ${PORT || 3004}`);
 });

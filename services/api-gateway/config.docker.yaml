@@ -1,17 +1,23 @@
 port: 8000
+jwt_secret: supersecretjwtkey_luxe_market_2026
+
 services:
-  - name: order-service
-    target: http://order-service:3001
+  - name: user-service
+    target: http://user-service:3003
     routes:
-      - path: /api/v1/orders
-      - http_method: [GET, POST, DELETE]
+      - path: /api/v1/auth
+        public: true
+      - path: /api/v1/users
+        public: false
 
   - name: product-service
     target: http://product-service:3002
     routes:
       - path: /api/v1/products
+        public: true
 
-  - name: user-service
-    target: http://user-service:3003
+  - name: order-service
+    target: http://order-service:3001
     routes:
-      - path: /api/v1/users
+      - path: /api/v1/orders
+        public: false

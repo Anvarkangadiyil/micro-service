@@ -3,6 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { useCheckout } from '../hooks/use-checkout';
 import { useCartStore } from '@/features/cart/store/cart-store';
+import { formatPrice } from '@/lib/utils';
 import Link from 'next/link';
 
 export const CheckoutSummary = () => {
@@ -35,7 +36,7 @@ export const CheckoutSummary = () => {
         {items.map((item) => (
           <div key={item.product._id} className="flex justify-between text-sm">
             <span className="text-stone-600">{item.product.title} x {item.quantity}</span>
-            <span className="text-stone-900 font-medium">${(item.product.price * item.quantity).toFixed(2)}</span>
+            <span className="text-stone-900 font-medium">{formatPrice(item.product.price * item.quantity)}</span>
           </div>
         ))}
       </div>
@@ -43,17 +44,17 @@ export const CheckoutSummary = () => {
       <div className="space-y-2 py-4 border-t border-stone-200 text-sm">
         <div className="flex justify-between">
           <span className="text-stone-600">Subtotal</span>
-          <span className="text-stone-900">${subtotal.toFixed(2)}</span>
+          <span className="text-stone-900">{formatPrice(subtotal)}</span>
         </div>
         <div className="flex justify-between">
           <span className="text-stone-600">Shipping</span>
-          <span className="text-stone-900">{shipping === 0 ? 'Free' : `$${shipping.toFixed(2)}`}</span>
+          <span className="text-stone-900">{shipping === 0 ? 'Free' : formatPrice(shipping)}</span>
         </div>
       </div>
       
       <div className="flex justify-between items-center py-4 border-t border-stone-200 mb-6">
         <span className="font-serif text-lg text-stone-900">Total</span>
-        <span className="font-serif text-lg text-stone-900">${total.toFixed(2)}</span>
+        <span className="font-serif text-lg text-stone-900">{formatPrice(total)}</span>
       </div>
       
       <Button 

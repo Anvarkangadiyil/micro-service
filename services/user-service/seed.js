@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import bcrypt from "bcryptjs";
 
 const MONGO_HOST = process.env.MONGO_HOST || "localhost";
 
@@ -12,7 +13,18 @@ const mongoURI = {
 const userSchema = new mongoose.Schema({
   name: { type: String, required: true },
   email: { type: String, required: true, unique: true },
+  password: { type: String, required: true },
+  role: { type: String, default: "customer" },
   wishlist: [{ type: String }]
+}, { timestamps: true });
+
+const sessionSchema = new mongoose.Schema({
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+  token: { type: String, required: true },
+  userAgent: { type: String, default: "Unknown Device" },
+  ipAddress: { type: String, default: "127.0.0.1" },
+  isValid: { type: Boolean, default: true },
+  expiresAt: { type: Date, required: true }
 }, { timestamps: true });
 
 const productSchema = new mongoose.Schema({
@@ -44,23 +56,32 @@ const seedData = async () => {
   const userConn = await mongoose.createConnection(mongoURI.user).asPromise();
   console.log("Connected to user-db");
   const User = userConn.model("User", userSchema);
+  const Session = userConn.model("Session", sessionSchema);
   await User.deleteMany({});
-  console.log("Cleared users collection");
+  await Session.deleteMany({});
+  console.log("Cleared users and sessions collections");
+
+  const hashedPassword = await bcrypt.hash("password123", 10);
+
   const users = await User.create([
     {
-      _id: "60d21b4667d0d8992e610c85",
+      _id: new mongoose.Types.ObjectId("60d21b4667d0d8992e610c85"),
       name: "Alice Smith",
       email: "alice@example.com",
+      password: hashedPassword,
+      role: "customer",
       wishlist: ["1", "2"]
     },
     {
-      _id: "60d21b4667d0d8992e610c86",
+      _id: new mongoose.Types.ObjectId("60d21b4667d0d8992e610c86"),
       name: "Bob Jones",
       email: "bob@example.com",
+      password: hashedPassword,
+      role: "admin",
       wishlist: ["2"]
     }
   ]);
-  console.log(`Seeded ${users.length} users successfully`);
+  console.log(`Seeded ${users.length} users successfully (password: password123)`);
   await userConn.close();
 
   // 2. Seed Product DB
@@ -72,24 +93,31 @@ const seedData = async () => {
   const products = await Product.create([
     {
       _id: 1,
-      title: "Laptop",
-      description: "High performance dev laptop",
-      price: 999.99,
-      image: "laptop.png"
+      title: "Minimalist Leather Backpack",
+      description: "Handcrafted from full-grain Italian leather with padded laptop compartment.",
+      price: 285.00,
+      image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=800&q=80"
     },
     {
       _id: 2,
-      title: "Smartphone",
-      description: "Latest generation smartphone",
-      price: 699.99,
-      image: "phone.png"
+      title: "Wireless Over-Ear Studio Headphones",
+      description: "Noise-cancelling audiophile headphones with 35h battery life.",
+      price: 349.00,
+      image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80"
     },
     {
       _id: 3,
-      title: "Wireless Headphones",
-      description: "Noise-cancelling over-ear headphones",
-      price: 199.99,
-      image: "headphones.png"
+      title: "Analog Chronograph Watch",
+      description: "Sapphire crystal face with interchangeable vegetable-tanned leather strap.",
+      price: 220.00,
+      image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      _id: 4,
+      title: "Ceramic Pour-Over Coffee Set",
+      description: "Artisan matte ceramic dripper and server set for specialty brews.",
+      price: 78.00,
+      image: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80"
     }
   ]);
   console.log(`Seeded ${products.length} products successfully`);
