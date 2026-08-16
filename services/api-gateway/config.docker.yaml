@@ -1,0 +1,17 @@
+port: 8000
+services:
+  - name: order-service
+    target: http://order-service:3001
+    routes:
+      - path: /api/v1/orders
+      - http_method: [GET, POST, DELETE]
+
+  - name: product-service
+    target: http://product-service:3002
+    routes:
+      - path: /api/v1/products
+
+  - name: user-service
+    target: http://user-service:3003
+    routes:
+      - path: /api/v1/users

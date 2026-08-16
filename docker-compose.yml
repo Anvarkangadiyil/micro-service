@@ -1,0 +1,77 @@
+services:
+  # ── MongoDB ────────────────────────────────────────────────
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: mongosh --eval "db.adminCommand('ping')" --quiet
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ── User Service ───────────────────────────────────────────
+  user-service:
+    build: ./services/user-service
+    ports:
+      - "3003:3003"
+    env_file: ./services/user-service/.env
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  # ── Product Service ────────────────────────────────────────
+  product-service:
+    build: ./services/product-service
+    ports:
+      - "3002:3002"
+    env_file: ./services/product-service/.env
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  # ── Order Service ──────────────────────────────────────────
+  order-service:
+    build: ./services/order-service
+    ports:
+      - "3001:3001"
+    env_file: ./services/order-service/.env
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  # ── API Gateway ────────────────────────────────────────────
+  api-gateway:
+    build: ./services/api-gateway
+    ports:
+      - "3004:3004"
+    env_file: ./services/api-gateway/.env
+    volumes:
+      # Override config.yaml with Docker-aware service names
+      - ./services/api-gateway/config.docker.yaml:/app/config.yaml:ro
+    depends_on:
+      mongo:
+        condition: service_healthy
+      user-service:
+        condition: service_started
+      product-service:
+        condition: service_started
+      order-service:
+        condition: service_started
+
+  # ── Database Seeder (run once) ─────────────────────────────
+  seed:
+    build: ./services/user-service
+    command: node seed.js
+    environment:
+      - MONGO_HOST=mongo
+    depends_on:
+      mongo:
+        condition: service_healthy
+    profiles:
+      - seed
+
+volumes:
+  mongo-data:
