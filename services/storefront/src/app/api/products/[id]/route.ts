@@ -1,7 +1,18 @@
 import { NextResponse } from 'next/server';
 import { SERVICE_URLS } from '@/lib/constants';
 
-const PRODUCT_SERVICE_URL = process.env.PRODUCT_SERVICE_URL || SERVICE_URLS.PRODUCT || 'http://localhost:3002';
+const GATEWAY_URL = process.env.API_GATEWAY_URL || SERVICE_URLS.GATEWAY || 'http://localhost:3004';
+
+function getForwardHeaders(request: Request): Record<string, string> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  const authHeader = request.headers.get('authorization');
+  const cookie = request.headers.get('cookie');
+  if (authHeader) headers['authorization'] = authHeader;
+  if (cookie) headers['cookie'] = cookie;
+  return headers;
+}
 
 export async function GET(
   request: Request,
@@ -9,11 +20,10 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    const res = await fetch(`${PRODUCT_SERVICE_URL}/api/v1/products/${id}`, {
+    const headers = getForwardHeaders(request);
+    const res = await fetch(`${GATEWAY_URL}/api/v1/products/${id}`, {
       cache: 'no-store',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
     });
 
     if (!res.ok) {
@@ -41,11 +51,11 @@ export async function PUT(
   try {
     const { id } = await params;
     const body = await request.json();
-    const res = await fetch(`${PRODUCT_SERVICE_URL}/api/v1/products/${id}`, {
+    const headers = getForwardHeaders(request);
+
+    const res = await fetch(`${GATEWAY_URL}/api/v1/products/${id}`, {
       method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
       body: JSON.stringify(body),
     });
 
@@ -66,8 +76,11 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params;
-    const res = await fetch(`${PRODUCT_SERVICE_URL}/api/v1/products/${id}`, {
+    const headers = getForwardHeaders(request);
+
+    const res = await fetch(`${GATEWAY_URL}/api/v1/products/${id}`, {
       method: 'DELETE',
+      headers,
     });
 
     const data = await res.json();

@@ -174,3 +174,47 @@ export const deleteOrderById = async (req, res) => {
     });
   }
 };
+
+export const updateOrderStatus = async (req, res) => {
+  try {
+    const orderId = Number(req.params.id);
+    const { status } = req.body;
+    
+    const validStatuses = ['pending', 'completed', 'cancelled', 'payment_failed'];
+    if (!status || !validStatuses.includes(status)) {
+      return res.status(400).json({
+        message: `Invalid status. Must be one of: ${validStatuses.join(', ')}`,
+        status: 400,
+        success: false,
+      });
+    }
+    
+    const order = await Orders.findByIdAndUpdate(
+      orderId,
+      { status },
+      { new: true }
+    );
+    
+    if (!order) {
+      return res.status(404).json({
+        message: 'Order not found',
+        status: 404,
+        success: false,
+      });
+    }
+    
+    return res.status(200).json({
+      message: 'Order status updated successfully',
+      status: 200,
+      success: true,
+      data: order,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: 'Something went wrong',
+      status: 500,
+      success: false,
+      error: error.message,
+    });
+  }
+};

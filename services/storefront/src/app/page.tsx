@@ -10,15 +10,15 @@ import Link from 'next/link';
 export const dynamic = 'force-dynamic';
 
 async function getFeaturedProducts(): Promise<Product[]> {
-  const productServiceUrl = process.env.PRODUCT_SERVICE_URL || SERVICE_URLS.PRODUCT || 'http://localhost:3002';
+  const gatewayUrl = process.env.API_GATEWAY_URL || SERVICE_URLS.GATEWAY || 'http://localhost:3004';
   try {
-    const res = await fetch(`${productServiceUrl}/api/v1/products`, {
+    const res = await fetch(`${gatewayUrl}/api/v1/products`, {
       cache: 'no-store',
       headers: { 'Content-Type': 'application/json' },
     });
 
     if (!res.ok) {
-      console.warn(`Product service responded with status ${res.status}`);
+      console.warn(`API Gateway responded with status ${res.status}`);
       return [];
     }
 

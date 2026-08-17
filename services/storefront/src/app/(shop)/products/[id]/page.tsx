@@ -8,9 +8,9 @@ import { SERVICE_URLS } from '@/lib/constants';
 import Link from 'next/link';
 
 async function getProduct(id: string): Promise<Product | null> {
-  const productServiceUrl = process.env.PRODUCT_SERVICE_URL || SERVICE_URLS.PRODUCT || 'http://localhost:3002';
+  const gatewayUrl = process.env.API_GATEWAY_URL || SERVICE_URLS.GATEWAY || 'http://localhost:3004';
   try {
-    const res = await fetch(`${productServiceUrl}/api/v1/products/${id}`, { cache: 'no-store' });
+    const res = await fetch(`${gatewayUrl}/api/v1/products/${id}`, { cache: 'no-store' });
     if (!res.ok) return null;
     const json = await res.json();
     if (json && json.data !== undefined) return json.data;
@@ -23,9 +23,9 @@ async function getProduct(id: string): Promise<Product | null> {
 }
 
 async function getRelatedProducts(currentId: number): Promise<Product[]> {
-  const productServiceUrl = process.env.PRODUCT_SERVICE_URL || SERVICE_URLS.PRODUCT || 'http://localhost:3002';
+  const gatewayUrl = process.env.API_GATEWAY_URL || SERVICE_URLS.GATEWAY || 'http://localhost:3004';
   try {
-    const res = await fetch(`${productServiceUrl}/api/v1/products`, { cache: 'no-store' });
+    const res = await fetch(`${gatewayUrl}/api/v1/products`, { cache: 'no-store' });
     if (!res.ok) return [];
     const json = await res.json();
     const data = Array.isArray(json) ? json : (json?.data || []);

@@ -16,7 +16,7 @@ try {
       {
         name: "user-service",
         target: process.env.USER_SERVICE_URL || "http://user-service:3003",
-        routes: [{ path: "/api/v1/auth", public: true }, { path: "/api/v1/users", public: false }],
+        routes: [{ path: "/api/v1/auth", public: true }, { path: "/api/v1/users", public: false }, { path: "/api/v1/user", public: false }],
       },
       {
         name: "product-service",
@@ -27,6 +27,11 @@ try {
         name: "order-service",
         target: process.env.ORDER_SERVICE_URL || "http://order-service:3001",
         routes: [{ path: "/api/v1/orders", public: false }],
+      },
+      {
+        name: "payment-service",
+        target: process.env.PAYMENT_SERVICE_URL || "http://payment-service:3005",
+        routes: [{ path: "/api/v1/payments", public: false }],
       },
     ],
   };

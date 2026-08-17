@@ -9,6 +9,8 @@ services:
         public: true
       - path: /api/v1/users
         public: false
+      - path: /api/v1/user
+        public: false
 
   - name: product-service
     target: http://localhost:3002
@@ -20,4 +22,10 @@ services:
     target: http://localhost:3001
     routes:
       - path: /api/v1/orders
+        public: false
+
+  - name: payment-service
+    target: http://localhost:3005
+    routes:
+      - path: /api/v1/payments
         public: false

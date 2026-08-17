@@ -15,8 +15,12 @@ services:
   # ── User Service ───────────────────────────────────────────
   user-service:
     build: ./services/user-service
+    command: sh -c "npm install && npm run dev"
     ports:
       - "3003:3003"
+    volumes:
+      - ./services/user-service:/app
+      - /app/node_modules
     env_file: ./services/user-service/.env
     depends_on:
       mongo:
@@ -25,8 +29,12 @@ services:
   # ── Product Service ────────────────────────────────────────
   product-service:
     build: ./services/product-service
+    command: sh -c "npm install && npm run dev"
     ports:
       - "3002:3002"
+    volumes:
+      - ./services/product-service:/app
+      - /app/node_modules
     env_file: ./services/product-service/.env
     depends_on:
       mongo:
@@ -35,9 +43,28 @@ services:
   # ── Order Service ──────────────────────────────────────────
   order-service:
     build: ./services/order-service
+    command: sh -c "npm install && npm run dev"
     ports:
       - "3001:3001"
+    volumes:
+      - ./services/order-service:/app
+      - /app/node_modules
     env_file: ./services/order-service/.env
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  # ── Payment Service ────────────────────────────────────────
+  payment-service:
+    build: ./services/payment-service
+    command: sh -c "npm install && npm run dev"
+    ports:
+      - "3005:3005"
+    volumes:
+      - ./services/payment-service:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=production
     depends_on:
       mongo:
         condition: service_healthy
@@ -45,10 +72,13 @@ services:
   # ── API Gateway ────────────────────────────────────────────
   api-gateway:
     build: ./services/api-gateway
+    command: sh -c "npm install && npm run dev"
     ports:
       - "3004:3004"
     env_file: ./services/api-gateway/.env
     volumes:
+      - ./services/api-gateway:/app
+      - /app/node_modules
       # Override config.yaml with Docker-aware service names
       - ./services/api-gateway/config.docker.yaml:/app/config.yaml:ro
     depends_on:
@@ -60,12 +90,20 @@ services:
         condition: service_started
       order-service:
         condition: service_started
+      payment-service:
+        condition: service_started
 
   # ── Storefront (Next.js) ───────────────────────────────────
   storefront:
     build: ./services/storefront
+    command: sh -c "npm install && npm run dev"
+    user: root
     ports:
       - "3000:3000"
+    volumes:
+      - ./services/storefront:/app
+      - /app/node_modules
+      - /app/.next
     environment:
       - PRODUCT_SERVICE_URL=http://product-service:3002
       - USER_SERVICE_URL=http://user-service:3003

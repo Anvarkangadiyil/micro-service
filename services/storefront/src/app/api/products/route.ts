@@ -1,24 +1,30 @@
 import { NextResponse } from 'next/server';
 import { SERVICE_URLS } from '@/lib/constants';
 
-const PRODUCT_SERVICE_URL = process.env.PRODUCT_SERVICE_URL || SERVICE_URLS.PRODUCT || 'http://localhost:3002';
+const GATEWAY_URL = process.env.API_GATEWAY_URL || SERVICE_URLS.GATEWAY || 'http://localhost:3004';
 
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const queryString = searchParams.toString();
-    const targetUrl = `${PRODUCT_SERVICE_URL}/api/v1/products${queryString ? `?${queryString}` : ''}`;
+    const targetUrl = `${GATEWAY_URL}/api/v1/products${queryString ? `?${queryString}` : ''}`;
+
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    const authHeader = request.headers.get('authorization');
+    const cookie = request.headers.get('cookie');
+    if (authHeader) headers['authorization'] = authHeader;
+    if (cookie) headers['cookie'] = cookie;
 
     const res = await fetch(targetUrl, {
       cache: 'no-store',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
     });
 
     if (!res.ok) {
       return NextResponse.json(
-        { success: false, message: 'Failed to fetch products from service' },
+        { success: false, message: 'Failed to fetch products from gateway' },
         { status: res.status }
       );
     }
@@ -28,7 +34,7 @@ export async function GET(request: Request) {
   } catch (error) {
     console.error('Error in /api/products GET route:', error);
     return NextResponse.json(
-      { success: false, message: 'Internal Server Error connecting to product service' },
+      { success: false, message: 'Internal Server Error connecting to API gateway' },
       { status: 500 }
     );
   }
@@ -37,11 +43,17 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const res = await fetch(`${PRODUCT_SERVICE_URL}/api/v1/products`, {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    const authHeader = request.headers.get('authorization');
+    const cookie = request.headers.get('cookie');
+    if (authHeader) headers['authorization'] = authHeader;
+    if (cookie) headers['cookie'] = cookie;
+
+    const res = await fetch(`${GATEWAY_URL}/api/v1/products`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
       body: JSON.stringify(body),
     });
 

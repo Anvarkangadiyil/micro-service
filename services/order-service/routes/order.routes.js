@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { createNewOrder, deleteOrderById, getAllOrders, getOrderById, getOrdersByUserId } from "../controller/order.controller.js";
+import { createNewOrder, deleteOrderById, getAllOrders, getOrderById, getOrdersByUserId, updateOrderStatus } from "../controller/order.controller.js";
 
 const orderRouter = Router();
 
@@ -17,4 +17,8 @@ orderRouter.post("/", createNewOrder)
 
 //DELETE /order/:id - deletes an order by ID
 orderRouter.delete("/:id", deleteOrderById)
+
+//PATCH /order/:id/status - updates an order status by ID
+orderRouter.patch("/:id/status", updateOrderStatus)
+
 export default orderRouter
